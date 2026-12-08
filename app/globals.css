@@ -1,3 +1,37 @@
-html, body { margin: 0; background: #1a1220; }
-a { color: #ffd2a0; text-decoration: none; }
-a:hover { color: #fff; }
+html,body{margin:0;background:#1a1220;}
+a{color:#ffd2a0;text-decoration:none}
+a:hover{color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes bdIn{from{opacity:0}to{opacity:1}}
+@keyframes panelIn{from{opacity:0;transform:scale(.93) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes riseBlur{from{opacity:0;transform:translateY(26px);filter:blur(14px)}to{opacity:1;transform:none;filter:blur(0)}}
+[data-bd]{animation:bdIn .5s ease .3s both}
+[data-pn]{animation:panelIn .7s cubic-bezier(.2,.7,.2,1) .35s both}
+[data-rv]>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+[data-rv]>*:nth-child(1){animation-delay:0.55s}
+[data-rv]>*:nth-child(2){animation-delay:0.67s}
+[data-rv]>*:nth-child(3){animation-delay:0.79s}
+[data-rv]>*:nth-child(4){animation-delay:0.91s}
+[data-rv]>*:nth-child(5){animation-delay:1.03s}
+[data-rv]>*:nth-child(6){animation-delay:1.15s}
+[data-rv]>*:nth-child(7){animation-delay:1.27s}
+[data-rv]>*:nth-child(8){animation-delay:1.39s}
+[data-cr]>*{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-cr][data-on="1"]>*{opacity:1;transform:none}
+[data-cr][data-on="1"]>*:nth-child(1){transition-delay:0.24s}
+[data-cr][data-on="1"]>*:nth-child(2){transition-delay:0.38s}
+[data-cr][data-on="1"]>*:nth-child(3){transition-delay:0.52s}
+[data-cr][data-on="1"]>*:nth-child(4){transition-delay:0.66s}
+[data-cr][data-on="1"]>*:nth-child(5){transition-delay:0.80s}
+[data-cr][data-on="1"]>*:nth-child(6){transition-delay:0.94s}
+[data-cr][data-on="1"]>*:nth-child(7){transition-delay:1.08s}
+[data-cr][data-on="1"]>*:nth-child(8){transition-delay:1.22s}
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+@media (max-width: 640px) {
+  [data-map-label], [data-snd-text] { display: none; }
+  [data-screen-label="Sound control"] { left: auto !important; bottom: auto !important; right: 16px; top: 12px; }
+  [data-screen-label="Sound control"] input { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
