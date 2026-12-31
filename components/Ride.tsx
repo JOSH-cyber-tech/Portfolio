@@ -46,6 +46,24 @@ class Ride extends React.Component {
   // ─────────────────────────────────────────────────────────────
   C = {
     projects: {
+      skin: {
+        name: "Skinwise",
+        tagline: "Know your skin. Stop guessing.",
+        what: "Scan your face, answer a short quiz, get a skincare routine that actually fits.",
+        how: "Skinwise maps your face in the browser, reads what your skin is doing, and builds a short morning and night routine from products that fit your budget. Then it tracks what changes, week by week.",
+        menu: [
+          { title: "Face scan", text: "An in-browser face map guides the shot and an AI model reads the photo. Falls back to quiz-only if AI is down." },
+          { title: "Adaptive quiz", text: "Questions depend on what the scan saw. Photo and answers merge by tested rules." },
+          { title: "Results and routine", text: "Plain-language findings, then an AI-planned routine picked only from vetted products." },
+          { title: "Shop", text: "Filtered by fit and safety tags, each with store links." },
+          { title: "Today and progress", text: "Daily check-ins, streaks and scan-to-scan comparison over 12 weeks." },
+          { title: "Privacy first", text: "Consent before upload, private storage, JSON export, delete a scan or the account, daily purge." },
+          { title: "The Breakout", text: "A scroll-driven pixel-art short film, rendered on canvas." }
+        ],
+        features: [],
+        tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Prisma 7", "Postgres", "Auth.js v5", "Zod", "MediaPipe", "Gemini", "OpenRouter", "Vitest", "Vercel"],
+        repo: "https://github.com/JOSH-cyber-tech/skinwise", demo: "https://skinwise-rosy.vercel.app/"
+      },
       mood: {
         name: "MoodMenu",
         tagline: "Recipes that match how you feel.",
@@ -101,10 +119,10 @@ class Ride extends React.Component {
       ],
       offClock: "Right now I want to be on a team where I can build real products, ask a lot of questions, and get noticeably better every month." // a line about you outside code
     },
-    contact: { linkedin: "https://www.linkedin.com/in/hrishita-joshi-8b39a5328/", github: "https://github.com/JOSH-cyber-tech", resume: "https://drive.google.com/file/d/1jehxRkNNzUP5aKTC8BfS80sTQsldBa9c/view" }
+    contact: { linkedin: "https://www.linkedin.com/in/hrishita-joshi-8b39a5328/", github: "https://github.com/JOSH-cyber-tech", resume: "https://drive.google.com/file/d/1zi0aJHQExTb36SbBFieTRbpUBmFLCaR2/view?usp=sharing" }
   };
   // Scroll positions (0–1) of each stop and storm beat.
-  Z = { garage: 0.08, mood: 0.20, pra: 0.31, study: 0.42, stormIn: 0.52, stormOut: 0.805, home: 0.94 };
+  Z = { garage: 0.07, skin: 0.16, mood: 0.25, pra: 0.34, study: 0.43, stormIn: 0.52, stormOut: 0.805, home: 0.94 };
   BEATS = [0.525, 0.565, 0.605, 0.645, 0.685, 0.725, 0.765];
 
   state = { active: 0, beat: -1, ready: false, open: null, audioStarted: false, audioOn: false, vol: 0.7, tw: 0, show: false, dip: 0 };
@@ -117,7 +135,7 @@ class Ride extends React.Component {
       if (e.key === 'Escape' && this.state.open) { this.close(); return; }
       if (this.state.open) return;
       if (e.key === 'e' || e.key === 'E' || (e.key === 'Enter' && e.target === document.body)) {
-        const k = { 2: 'mood', 3: 'pra', 4: 'study' }[this.state.active];
+        const k = { 2: 'mood', 3: 'pra', 4: 'study', 7: 'skin' }[this.state.active];
         if (k) { e.preventDefault(); this.open(k); }
       }
     };
@@ -141,6 +159,7 @@ class Ride extends React.Component {
     let a = -1, bt = -1;
     if (P < 0.035) a = 0;
     else if (Math.abs(P - Z.garage) < 0.045) a = 1;
+    else if (Math.abs(P - Z.skin) < 0.045) a = 7;
     else if (Math.abs(P - Z.mood) < 0.045) a = 2;
     else if (Math.abs(P - Z.pra) < 0.045) a = 3;
     else if (Math.abs(P - Z.study) < 0.045) a = 4;
@@ -199,7 +218,7 @@ class Ride extends React.Component {
   A = {
     master: 0.8, fade: 1.6,
     layers: { birds: 0.67, wind: 0.36, leaves: 0, rain: 0.3, thunder: 0.4, cafe: 0, cyber: 0, library: 0, crickets: 0, ui: 0.5 },
-    zones: { mood: [0.14, 0.19, 0.22, 0.27], pra: [0.25, 0.30, 0.32, 0.36], study: [0.36, 0.41, 0.43, 0.48], storm: [0.49, 0.62, 0.74, 0.86], home: [0.80, 0.92, 1.01, 1.02] }
+    zones: { mood: [0.20, 0.23, 0.27, 0.31], pra: [0.29, 0.32, 0.36, 0.40], study: [0.38, 0.41, 0.45, 0.49], storm: [0.49, 0.62, 0.74, 0.86], home: [0.80, 0.92, 1.01, 1.02] }
   };
   zoneW(z, P) { const e = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / ((b - a) || 1e-6))); return t * t * (3 - 2 * t); }; return e(z[0], z[1], P) * (1 - e(z[2], z[3], P)); }
 
@@ -320,7 +339,8 @@ class Ride extends React.Component {
   pageTurn() {}
   sfx(k) {
     const au = this.au; if (!au || !this.state.audioOn) return; const t = au.ctx.currentTime + 0.02;
-    if (k === 'mood') this.clink();
+    if (k === 'skin') { this.noteAt(au, au.L.ui, t, 520, 1040, 0.5, 0.05, 0); this.noteAt(au, au.L.ui, t + 0.45, 1320, 1320, 0.3, 0.04, 0); }
+    else if (k === 'mood') this.clink();
     else if (k === 'pra') { this.noteAt(au, au.L.ui, t, 660, 660, 0.18, 0.05, 0); this.noteAt(au, au.L.ui, t + 0.1, 880, 880, 0.24, 0.05, 0); }
     else if (k === 'study') this.pageTurn();
   }
@@ -336,8 +356,8 @@ class Ride extends React.Component {
     if (this.dead || gen !== this.gen) return;
     const host = this.mountRef.current, Z = this.Z;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const L = 700, tG = Z.garage * L, tM = Z.mood * L, tP = Z.pra * L, tS = Z.study * L, tH = Z.home * L;
-    const stopT = [tG, tM, tP, tS, tH];
+    const L = 700, tG = Z.garage * L, tK = Z.skin * L, tM = Z.mood * L, tP = Z.pra * L, tS = Z.study * L, tH = Z.home * L;
+    const stopT = [tG, tK, tM, tP, tS, tH];
     const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -414,7 +434,7 @@ class Ride extends React.Component {
       cyber: { top: 0x060a1c, hor: 0x2a2f62, bot: 0x1c2040, fog: 0x20254a, hs: 0x6070b0, hg: 0x1a1a28, sun: 0x7078d0, cloud: 0x3c406c, glow: 0x4a4090 },
       library: { top: 0x312e6a, hor: 0xd88a74, bot: 0xb88a78, fog: 0xa47e88, hs: 0xd8b4ac, hg: 0x4a3e44, sun: 0xff9a6a, cloud: 0xd2a2aa, glow: 0xff9060 },
       storm: { top: 0x1f2333, hor: 0x535b70, bot: 0x454b5c, fog: 0x575e70, hs: 0x8a93ad, hg: 0x3a3a40, sun: 0x9aa3bd, cloud: 0x4a4f60, glow: 0x000000 },
-      clear: { top: 0x5b8fd6, hor: 0xffbe88, bot: 0xffd9b0, fog: 0xf2c0a2, hs: 0xffe8d4, hg: 0x7a6a5a, sun: 0xffc080, cloud: 0xfff0e4, glow: 0xffb070 }
+      clear: { top: 0x4c86dc, hor: 0xffb478, bot: 0xffd29e, fog: 0xf4b896, hs: 0xffe8d4, hg: 0x766c50, sun: 0xffb96c, cloud: 0xfff0e4, glow: 0xffa65c }
     };
     const pal = {}; for (const k in P_) { pal[k] = {}; for (const c in P_[k]) pal[k][c] = new T.Color(P_[k][c]); }
     const pmrem = new T.PMREMGenerator(r);
@@ -576,7 +596,27 @@ class Ride extends React.Component {
     const parked = buildScooter(0x7fb3e0); parked.g.position.set(-1.6, 0, 6.3); parked.g.rotation.y = 1.2; gar.add(parked.g);
     place(gar, tG + 6, 15);
 
-    // ── Stop 2: MoodMenu café (warm)
+    // ── Stop 2: Skinwise beauty parlour (blush pink)
+    const spa = new T.Group();
+    const pw = box(11, 5.4, 8, M(0xffffff, { map: sidingTex(0xf7b6c8, 2, 2) })); pw.position.y = 2.7; spa.add(pw);
+    const pr0 = box(11.6, 0.5, 8.6, 0x9c2f5c); pr0.position.y = 5.6; spa.add(pr0);
+    const pawn = box(11.2, 0.08, 2.2, M(0xffffff, { map: stripeTex('#e0457b', '#fff4f7', 20), roughness: 0.9 })); pawn.position.set(0, 3.9, 4.95); pawn.rotation.x = 0.34; spa.add(pawn);
+    for (let i = 0; i < 15; i++) { const sc0 = sph(0.37, M(i % 2 ? 0xfff4f7 : 0xe0457b)); sc0.scale.set(1, 0.7, 0.25); sc0.position.set(-5.22 + i * 0.746, 3.5, 6.0); spa.add(sc0); }
+    const vanity = tex(256, 192, (g, w, h) => { g.fillStyle = '#ffd7c2'; g.fillRect(0, 0, w, h); [64, 192].forEach(x => { g.fillStyle = '#fff7ee'; g.beginPath(); g.ellipse(x, 78, 38, 52, 0, 0, 7); g.fill(); g.fillStyle = '#c76a8c'; g.fillRect(x - 46, 146, 92, 9); for (let k = 0; k < 5; k++) { g.fillStyle = ['#e0457b', '#8a5ad0', '#f2c14e'][k % 3]; g.fillRect(x - 38 + k * 17, 124, 9, 22); } g.fillStyle = '#ffe08a'; for (let a = 0; a < 6.28; a += 0.52) { g.beginPath(); g.arc(x + Math.cos(a) * 48, 78 + Math.sin(a) * 62, 4, 0, 7); g.fill(); } }); });
+    const vanityGlass = new T.MeshStandardMaterial({ color: 0x2b1a22, emissiveMap: vanity, emissive: 0xffffff, emissiveIntensity: 0.85, roughness: 0.1, metalness: 0.4 });
+    [-3.3, 3.3].forEach(x => { const w = win(3, 2.2, vanityGlass); w.position.set(x, 2.1, 4.02); spa.add(w); });
+    const pdoor = plane(1.7, 3.0, M(0x6e2342, { roughness: 0.25, metalness: 0.4 })); pdoor.position.set(0, 1.5, 4.03); spa.add(pdoor);
+    const porthole = new T.Mesh(new T.CircleGeometry(0.42, 24), glow); porthole.position.set(0, 2.2, 4.05); spa.add(porthole);
+    const psb = box(8.4, 1.9, 0.3, 0x6e2342); psb.position.set(0, 6.8, 3.4); spa.add(psb);
+    const ps = plane(8, 1.6, new T.MeshBasicMaterial({ map: signTex('Skinwise', '#fff0f4', '#a8285a', 'italic 400 80px "DM Serif Display", serif'), toneMapped: false })); ps.position.set(0, 6.8, 3.56); spa.add(ps);
+    const mir = mesh(new T.TorusGeometry(0.9, 0.12, 12, 36), M(0xf2c14e, { metalness: 0.8, roughness: 0.25 })); mir.position.set(0, 8.7, 3.4); spa.add(mir);
+    const mirG = new T.Mesh(new T.CircleGeometry(0.82, 32), new T.MeshStandardMaterial({ color: 0xcfe8ff, metalness: 0.9, roughness: 0.05 })); mirG.position.set(0, 8.7, 3.42); spa.add(mirG);
+    const stand = plane(1.4, 1.8, new T.MeshBasicMaterial({ map: tex(256, 320, (g, w, h) => { g.fillStyle = '#a8285a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 34px Manrope, sans-serif'; g.fillText('SKIN SCAN', w / 2, 54); g.strokeStyle = '#7ff0ff'; g.lineWidth = 4; g.beginPath(); g.ellipse(w / 2, 168, 62, 80, 0, 0, 7); g.stroke(); g.fillStyle = '#7ff0ff'; g.fillRect(40, 166, w - 80, 4); g.fillStyle = '#fff'; g.font = '22px "JetBrains Mono", monospace'; g.fillText('step inside', w / 2, 292); }), toneMapped: false, side: T.DoubleSide })); stand.position.set(-1.9, 1.15, 5.8); stand.rotation.y = 0.25; spa.add(stand);
+    [[1.6, 0xd8263e], [2.3, 0xe0457b]].forEach(([x, c], i) => { const base = cyl(0.26, 0.26, 0.9, M(0xf2c14e, { metalness: 0.8, roughness: 0.25 }), 18); base.position.set(x, 0.45, 5.4); spa.add(base); const stick = cyl(0.19, 0.2, 0.7 - i * 0.15, M(c, { roughness: 0.3 }), 18); stick.position.set(x, 1.25 - i * 0.08, 5.4); spa.add(stick); const tip = mesh(new T.ConeGeometry(0.19, 0.28, 18), M(c, { roughness: 0.3 })); tip.position.set(x, 1.74 - i * 0.2, 5.4); spa.add(tip); });
+    [-4.8, 4.8].forEach(x => { const pot = cyl(0.4, 0.3, 0.7, 0xfff0f4); pot.position.set(x, 0.35, 5.0); spa.add(pot); const bsh = mesh(blobG, M(0x4f8a4a)); bsh.scale.setScalar(0.6); bsh.position.set(x, 1.1, 5.0); spa.add(bsh); for (let k = 0; k < 6; k++) { const f = sph(0.09, M(0xff7aa8)); f.position.set(x + Math.cos(k) * 0.45, 1.1 + (k % 3) * 0.2, 5.0 + Math.sin(k) * 0.45); spa.add(f); } });
+    place(spa, tK + 6, -15);
+
+    // ── Stop 3: MoodMenu café (warm)
     const cafe = new T.Group();
     const cw = box(11, 5, 8, M(0xffffff, { map: brickTex(0xb8644e, 5, 2.5) })); cw.position.y = 2.5; cafe.add(cw);
     const cr = box(11.4, 0.6, 8.4, 0x5a3430); cr.position.y = 5.3; cafe.add(cr);
@@ -604,9 +644,9 @@ class Ride extends React.Component {
       [-1, 1].forEach(s => { const seat = cyl(0.3, 0.3, 0.08, M(0x6b4a3a), 16); seat.position.set(x + s * 1.1, 0.55, 7.9); cafe.add(seat); const cl = cyl(0.04, 0.04, 0.55, chrome, 6); cl.position.set(x + s * 1.1, 0.27, 7.9); cafe.add(cl); });
     });
     [-1.4, 1.4].forEach(x => { const pot = cyl(0.35, 0.28, 0.6, 0x8a5a44); pot.position.set(x + 2.8, 0.3, 4.6); cafe.add(pot); const b = mesh(blobG, M(0x4d6a34)); b.scale.setScalar(0.55); b.position.set(x + 2.8, 0.95, 4.6); cafe.add(b); });
-    place(cafe, tM + 6, -15);
+    place(cafe, tM + 6, 15);
 
-    // ── Stop 3: Prahari cyber cell (navy, restrained cyan/green)
+    // ── Stop 4: Prahari cyber cell (navy, restrained cyan/green)
     const cyb = new T.Group();
     const cyan = new T.MeshBasicMaterial({ color: 0x46d8ea, toneMapped: false });
     const green = new T.MeshBasicMaterial({ color: 0x5fe39a, toneMapped: false });
@@ -635,9 +675,9 @@ class Ride extends React.Component {
     const beacon = new T.Mesh(new T.SphereGeometry(0.12, 10, 8), beaconM); beacon.position.set(3.4, 9.95, -1.2); cyb.add(beacon);
     [-3, -1.6, 1.6, 3].forEach(x => { const b = cyl(0.14, 0.16, 0.8, 0x1a1e28, 10); b.position.set(x, 0.4, 7.2); cyb.add(b); const t = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 0.06, 10), green); t.position.set(x, 0.82, 7.2); cyb.add(t); });
     const pad = plane(5, 3.4, M(0x262a34, { roughness: 0.7 })); pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.07, 5.8); pad.receiveShadow = true; cyb.add(pad);
-    place(cyb, tP + 6, 15);
+    place(cyb, tP + 6, -15);
 
-    // ── Stop 4: StudySync library (stone, columns, glowing shelves)
+    // ── Stop 5: StudySync library (stone, columns, glowing shelves)
     const lib = new T.Group();
     const stoneM = M(0xffffff, { map: stoneTex(0xe2d6bd, 3, 3), roughness: 0.85 });
     const podium = box(14, 0.9, 11, stoneM); podium.position.set(0, 0.45, 1.5); lib.add(podium);
@@ -663,7 +703,7 @@ class Ride extends React.Component {
     const DN = 140, dp = new Float32Array(DN * 3); for (let i = 0; i < DN; i++) dp.set([(rnd() - 0.5) * 12, 1 + rnd() * 5, 4.5 + rnd() * 4.5], i * 3);
     const dgeo = new T.BufferGeometry(); dgeo.setAttribute('position', new T.BufferAttribute(dp, 3));
     const dust = new T.Points(dgeo, new T.PointsMaterial({ color: 0xffe2b0, size: 0.07, transparent: true, opacity: 0.75, depthWrite: false })); lib.add(dust);
-    place(lib, tS + 6, -15);
+    place(lib, tS + 6, 15);
 
     // ── Storm props
     const signPost = (txt, t, off, mat) => { const g = new T.Group(); [-1.3, 1.3].forEach(x => { const p = cyl(0.06, 0.06, 2.6, chrome, 8); p.position.set(x, 1.3, 0); g.add(p); }); const b = plane(3.4, 1.2, mat || new T.MeshBasicMaterial({ map: signTex(txt, '#f2c14e', '#2a1f2e'), toneMapped: false, side: T.DoubleSide })); b.position.y = 2.9; g.add(b); place(g, t, off); return b.material; };
@@ -678,19 +718,19 @@ class Ride extends React.Component {
     const puddleM = new T.MeshStandardMaterial({ color: 0x7a8296, metalness: 1, roughness: 0.04 });
     for (let i = 0; i < 20; i++) { const t = L * (0.58 + rnd() * 0.2), p = roadPt(t), q = perp(t), o = (rnd() - 0.5) * 6; const pd = new T.Mesh(jitter(new T.CircleGeometry(0.8 + rnd() * 1.2, 20), 0.25), puddleM); pd.rotation.x = -Math.PI / 2; pd.scale.y = 0.6; pd.position.set(p.x + q.x * o, 0.075, p.z + q.z * o); scene.add(pd); }
 
-    // ── Stop 5: home
+    // ── Stop 6: home
     const house = new T.Group();
-    const lawn = plane(18, 13, M(0xffffff, { map: tex(128, 128, (g, w, h) => { g.fillStyle = '#7d9a4e'; g.fillRect(0, 0, w, h); speckle(g, w, h, 4000, 0.12); }, 6, 4), roughness: 1 })); lawn.rotation.x = -Math.PI / 2; lawn.position.set(0, 0.04, 4); lawn.receiveShadow = true; house.add(lawn);
-    const hw = box(10, 7, 8, M(0xffffff, { map: sidingTex(0xf1dcc8, 1, 3) })); hw.position.y = 3.5; house.add(hw);
+    const lawn = plane(18, 13, M(0xffffff, { map: tex(128, 128, (g, w, h) => { g.fillStyle = '#7aa646'; g.fillRect(0, 0, w, h); speckle(g, w, h, 4000, 0.12); }, 6, 4), roughness: 1 })); lawn.rotation.x = -Math.PI / 2; lawn.position.set(0, 0.04, 4); lawn.receiveShadow = true; house.add(lawn);
+    const hw = box(10, 7, 8, M(0xffffff, { map: sidingTex(0xf6d6b6, 1, 3) })); hw.position.y = 3.5; house.add(hw);
     const hbase = box(10.4, 0.5, 8.4, M(0xffffff, { map: brickTex(0x8a7a72, 4, 0.3) })); hbase.position.y = 0.25; house.add(hbase);
     const gable = new T.Shape(); gable.moveTo(-5, 0); gable.lineTo(5, 0); gable.lineTo(0, 3.2); gable.lineTo(-5, 0);
     const gg = new T.ExtrudeGeometry(gable, { depth: 8, bevelEnabled: false }); gg.translate(0, 0, -4);
-    const gm = mesh(gg, M(0xf1dcc8)); gm.position.y = 7; house.add(gm);
-    const roofM = M(0xffffff, { map: shingleTex(0x7a3e4e, 3, 4), roughness: 0.85 });
+    const gm = mesh(gg, M(0xf6d6b6)); gm.position.y = 7; house.add(gm);
+    const roofM = M(0xffffff, { map: shingleTex(0x8e3852, 3, 4), roughness: 0.85 });
     [-1, 1].forEach(s => { const rp = box(6.4, 0.22, 9, roofM); rp.position.set(s * 2.55, 8.72, 0); rp.rotation.z = -s * 0.569; house.add(rp); });
     const ridge = cyl(0.14, 0.14, 9, 0x5a2e3a, 8); ridge.rotation.x = Math.PI / 2; ridge.position.y = 10.3; house.add(ridge);
     const chim = box(1, 2.6, 1, M(0xffffff, { map: brickTex(0x9a4e3c, 1, 1.5) })); chim.position.set(2.8, 10, -1.5); house.add(chim);
-    const hd = plane(1.6, 2.8, M(0xffffff, { map: woodTex(0x6a3e30, 1, 1) })); hd.position.set(0, 1.9, 4.03); house.add(hd);
+    const hd = plane(1.6, 2.8, M(0xffffff, { map: woodTex(0x743a28, 1, 1) })); hd.position.set(0, 1.9, 4.03); house.add(hd);
     const knob = sph(0.06, chrome); knob.position.set(0.55, 1.8, 4.1); house.add(knob);
     [[-3, 2.6], [3, 2.6], [-3.3, 5.6], [3.3, 5.6]].forEach(([x, y]) => { const w = win(1.8, 1.5); w.position.set(x, y, 4.02); house.add(w); });
     const att = win(1.2, 1.0); att.position.set(0, 8.3, 4.02); house.add(att);
@@ -705,7 +745,7 @@ class Ride extends React.Component {
     [-1, 1].forEach(s => { const sr = box(0.12, 0.12, 2.3, frameM); sr.position.set(s * 2.74, 5.15, 5.15); house.add(sr); const sup = cyl(0.12, 0.12, 3.9, frameM, 12); sup.position.set(s * 2.5, 1.95, 6.1); house.add(sup); });
     for (let x = -2.5; x <= 2.51; x += 0.36) { const p = cyl(0.035, 0.035, 0.95, frameM, 6); p.position.set(x, 4.68, 6.25); house.add(p); }
     for (let x = -4.5; x <= 4.5; x += 1.5) { if (Math.abs(x) < 1.5) continue; const b = mesh(blobG, M(0x4a6a34)); b.scale.set(0.8, 0.65, 0.6); b.position.set(x, 0.55, 4.6); house.add(b); }
-    const flowerCols = [0xd8262e, 0xf2c14e, 0xf4a6b8];
+    const flowerCols = [0xe61e2a, 0xffc32e, 0xff94b0];
     for (let i = 0; i < 18; i++) { const fl = sph(0.09, M(flowerCols[i % 3], { roughness: 0.6 })); fl.castShadow = false; fl.position.set((i < 9 ? -1 : 1) * (1.4 + (i % 9) * 0.38), 0.9 + (i % 2) * 0.12, 4.95 + (i % 3) * 0.1); house.add(fl); }
     const me = buildPerson(); me.g.position.set(0.9, 4.2, 5.4); house.add(me.g);
     const fenceGeo = new T.BoxGeometry(0.14, 1, 0.08), tipGeo = new T.ConeGeometry(0.1, 0.18, 4);
@@ -747,7 +787,7 @@ class Ride extends React.Component {
     const rain = new T.LineSegments(rgeo, rmat); rain.frustumCulled = false; scene.add(rain);
 
     // click a building to enter it
-    const ray = new T.Raycaster(), ndc = new T.Vector2(), targets = [[cafe, 'mood'], [cyb, 'pra'], [lib, 'study']];
+    const ray = new T.Raycaster(), ndc = new T.Vector2(), targets = [[spa, 'skin'], [cafe, 'mood'], [cyb, 'pra'], [lib, 'study']];
     this.pick = (x, y) => {
       const rc = r.domElement.getBoundingClientRect();
       ndc.set((x - rc.left) / rc.width * 2 - 1, -(y - rc.top) / rc.height * 2 + 1);
@@ -764,6 +804,7 @@ class Ride extends React.Component {
     const glows = [];
     const addGlow = (par, x, y, z, sw, sh, col, o) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); sp.scale.set(sw, sh, 1); sp.position.set(x, y, z); par.add(sp); glows.push({ s: sp, o }); return sp; };
     addGlow(gar, 0, 7.3, 3.9, 10, 4.5, 0xffc860, 0.55);
+    addGlow(spa, 0, 6.8, 3.9, 10, 4.5, 0xff8fb8, 0.55); [-3.3, 3.3].forEach(x => addGlow(spa, x, 2.1, 4.4, 5.2, 4, 0xffa8c4, 0.45));
     addGlow(cafe, 0, 6.6, 3.9, 10, 4.5, 0xffb070, 0.6); addGlow(cafe, -3.3, 2.2, 4.4, 5.5, 4.2, 0xffa050, 0.5); addGlow(cafe, 3.3, 2.2, 4.4, 5.5, 4.2, 0xffa050, 0.5); addGlow(cafe, 0, 3.3, 6.7, 13, 2.6, 0xffc070, 0.5);
     addGlow(cyb, 0, 4.65, 4.4, 8, 3, 0x46d8ea, 0.5); addGlow(cyb, -3.9, 3.2, 4.4, 5.4, 3.8, 0x46d8ea, 0.4); addGlow(cyb, 3.9, 3.2, 4.4, 5.4, 3.8, 0x46d8ea, 0.4); addGlow(cyb, 3.4, 9.95, -1.2, 3, 3, 0xff4a4a, 0.8);
     [-5.3, -3, 3, 5.3].forEach(x => addGlow(lib, x, 3.6, 4.4, 3, 4.4, 0xffc070, 0.4)); [-4.2, 4.2].forEach(x => addGlow(lib, x, 3.35, 9.2, 4, 4, 0xffd8a0, 0.6));
@@ -852,6 +893,103 @@ class Ride extends React.Component {
       [-3, 3].forEach(x => { const st3 = box(0.25, 0.04, 14, new T.MeshBasicMaterial({ color: 0x9ff0ff, toneMapped: false })); st3.position.set(x, 4.95, 0); g.add(st3); });
       R.tick = t => { ico.rotation.y = t * 0.5; ico.rotation.x = t * 0.3; oct.rotation.y = -t * 0.8; ring.rotation.z = t * 0.6; ico.position.y = oct.position.y = ring.position.y = 2.2 + Math.sin(t * 1.2) * 0.12; if (Math.random() < 0.3) leds[(Math.random() * leds.length) | 0].visible = Math.random() < 0.6; };
     }
+    { // beauty parlour
+      const tiles = tex(256, 256, (g, w, h) => { for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? '#f6c4d3' : '#fff2f5'; g.fillRect(x * 64, y * 64, 64, 64); } }, 3, 4);
+      const g = mkRoom(120, 14, 5, 16, M(0xf4b3c6), pmat(tiles, 0.3), M(0xfff0f3));
+      const R = interiors.skin = { g, ox: 120, p: [0.2, -297.5, 7.6], l: [1.4, -298.3, -3], hc: [0xfff0f0, 0x8a5a6a], lc: [0xffd0dc, 0xfff0e0], l1: [-2, 3.8, 0], l2: [1, 3.8, -5], li: 110 };
+      const gold = M(0xf2c14e, { metalness: 0.8, roughness: 0.25 }), white = M(0xfff7f8, { roughness: 0.4 }), plum = M(0x9c2f5c, { roughness: 0.5 });
+      const put = (obj, x, y, z, par = g) => { obj.position.set(x, y, z); par.add(obj); return obj; };
+      // a little person; seat = hip height
+      const figure = (x, z, ry, shirt, hairC, sitting) => {
+        const f = new T.Group(); f.position.set(x, 0, z); f.rotation.y = ry; g.add(f);
+        const hip = sitting ? 0.7 : 0.85, hm = M(hairC, { roughness: 0.9 });
+        put(cap(0.23, 0.4, M(shirt)), 0, hip + 0.42, 0, f);
+        put(sph(0.2, skin), 0, hip + 1.02, 0, f);
+        const hr = put(sph(0.23, hm), 0, hip + 1.1, -0.05, f); hr.scale.set(1.05, 0.9, 1);
+        put(cap(0.15, 0.25, hm), 0, hip + 0.9, -0.14, f);
+        [-1, 1].forEach(s => {
+          if (sitting) { const th = put(cap(0.1, 0.35, M(0x4a5a80)), s * 0.13, hip, 0.25, f); th.rotation.x = Math.PI / 2; put(cap(0.09, 0.45, M(0x4a5a80)), s * 0.13, hip - 0.32, 0.5, f); }
+          else put(cap(0.1, 0.62, M(0x4a3a58)), s * 0.12, 0.42, 0, f);
+        });
+        const arms = [-1, 1].map(s => { const piv = new T.Group(); piv.position.set(s * 0.29, hip + 0.64, 0); f.add(piv); put(cap(0.065, 0.45, skin), 0, -0.28, 0, piv); piv.rotation.x = sitting ? -0.5 : -1.15; return piv; });
+        return { f, arms };
+      };
+      const chair = (x, z, ry) => { const c = new T.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); put(cyl(0.34, 0.4, 0.08, chrome, 18), 0, 0.04, 0, c); put(cyl(0.07, 0.07, 0.5, chrome, 8), 0, 0.3, 0, c); put(box(0.75, 0.16, 0.7, plum), 0, 0.6, 0, c); put(box(0.75, 0.9, 0.14, plum), 0, 1.1, -0.34, c); };
+
+      // 1. skin-scan station with a live face map
+      const scanT = tex(384, 480, (g2, w, h) => { g2.fillStyle = '#1c0c16'; g2.fillRect(0, 0, w, h); });
+      const sx = scanT.image.getContext('2d');
+      const pts = [[192, 96], [138, 122], [246, 122], [110, 190], [158, 182], [226, 182], [274, 190], [192, 218], [126, 256], [258, 256], [192, 262], [158, 304], [226, 304], [192, 338]];
+      const links = [[0, 1], [0, 2], [1, 3], [2, 6], [1, 4], [2, 5], [4, 7], [5, 7], [3, 4], [5, 6], [3, 8], [6, 9], [4, 8], [5, 9], [8, 10], [9, 10], [7, 10], [8, 11], [9, 12], [10, 11], [10, 12], [11, 13], [12, 13]];
+      const drawScan = t => {
+        const k = (t % 5) / 5, y = 60 + (k < 0.5 ? k * 2 : 2 - k * 2) * 320;
+        sx.fillStyle = '#1c0c16'; sx.fillRect(0, 0, 384, 480);
+        sx.fillStyle = '#e7ab8c'; sx.beginPath(); sx.ellipse(192, 220, 108, 148, 0, 0, 7); sx.fill();
+        sx.fillStyle = '#2a1a1c'; sx.beginPath(); sx.ellipse(192, 108, 112, 58, 0, Math.PI, 0); sx.fill(); [158, 226].forEach(x => { sx.beginPath(); sx.arc(x, 204, 8, 0, 7); sx.fill(); });
+        sx.strokeStyle = '#b03a5c'; sx.lineWidth = 8; sx.beginPath(); sx.arc(192, 286, 36, 0.5, 2.64); sx.stroke();
+        sx.strokeStyle = 'rgba(127,240,255,.65)'; sx.lineWidth = 2; links.forEach(([a, b]) => { sx.beginPath(); sx.moveTo(pts[a][0], pts[a][1]); sx.lineTo(pts[b][0], pts[b][1]); sx.stroke(); });
+        pts.forEach(([x, py]) => { sx.fillStyle = Math.abs(py - y) < 34 ? '#ffffff' : '#7ff0ff'; sx.beginPath(); sx.arc(x, py, Math.abs(py - y) < 34 ? 7 : 4, 0, 7); sx.fill(); });
+        sx.fillStyle = 'rgba(127,240,255,.22)'; sx.fillRect(40, y - 22, 304, 44); sx.fillStyle = '#7ff0ff'; sx.fillRect(40, y - 2, 304, 4);
+        sx.strokeStyle = '#ff9fc0'; sx.lineWidth = 7; [[30, 30, 1, 1], [354, 30, -1, 1], [30, 400, 1, -1], [354, 400, -1, -1]].forEach(([x, py, dx, dy]) => { sx.beginPath(); sx.moveTo(x + dx * 44, py); sx.lineTo(x, py); sx.lineTo(x, py + dy * 44); sx.stroke(); });
+        sx.fillStyle = '#fff'; sx.font = '600 26px "JetBrains Mono", monospace'; sx.textAlign = 'center'; sx.fillText('SCANNING ' + Math.min(100, Math.round(k * 112)) + '%', 192, 448);
+        scanT.needsUpdate = true;
+      };
+      drawScan(0);
+      put(box(2.7, 3.3, 0.12, gold), -1.4, 2.55, -4.2);
+      put(plane(2.45, 3.06, new T.MeshBasicMaterial({ map: scanT, toneMapped: false })), -1.4, 2.55, -4.13);
+      put(box(0.14, 1.0, 0.14, chrome), -1.4, 0.5, -4.2);
+      const halo = put(new T.Mesh(new T.TorusGeometry(2.05, 0.05, 8, 64), new T.MeshBasicMaterial({ color: 0xfff2dc, toneMapped: false })), -1.4, 2.55, -4.25);
+      iGlow(g, -1.4, 2.6, -4, 5.4, 5.4, 0xffb8d0, 0.3);
+      chair(-1.4, -2.2, Math.PI); figure(-1.4, -2.2, Math.PI, 0xf2c14e, 0x2a1a14, true);
+
+      // 2. facial: client on a bed with a mask and cucumber slices
+      put(box(1.1, 0.5, 2.5, plum), -4.5, 0.45, 0.4);
+      put(box(1.2, 0.18, 2.6, white), -4.5, 0.79, 0.4);
+      const body = put(cap(0.27, 1.25, M(0xbfe3d8)), -4.5, 1.06, 0.65); body.rotation.x = Math.PI / 2;
+      put(sph(0.23, skin), -4.5, 1.12, -0.55);
+      const mask = put(sph(0.2, M(0x8fcf7a, { roughness: 0.9 })), -4.5, 1.2, -0.55); mask.scale.set(0.95, 0.75, 0.95);
+      [-0.08, 0.08].forEach(dx => { put(cyl(0.065, 0.065, 0.03, 0xcdeea0, 14), -4.5 + dx, 1.36, -0.6); });
+      put(cyl(0.16, 0.16, 0.16, white, 16), -4.5, 0.98, -0.85);
+      const facialist = figure(-4.5, -1.35, 0, 0xfff7f8, 0x5a3424, false);
+
+      // 3. hair: styling chair, stylist with a dryer, hood dryer and wash basin
+      chair(-5, -4.6, 0.6); figure(-5, -4.6, 0.6, 0x8a5ad0, 0x7a3418, true);
+      const stylist = figure(-4.1, -5.4, -0.9, 0x24101c, 0x14100f, false);
+      put(cyl(0.09, 0.12, 0.34, M(0x2a2a30, { metalness: 0.6 }), 12), 0.29, 0.94, 0.55, stylist.f).rotation.x = Math.PI / 2;
+      const hood = put(new T.Mesh(new T.SphereGeometry(0.48, 20, 12, 0, 6.2832, 0, 1.75), new T.MeshStandardMaterial({ color: 0xff7aa8, side: T.DoubleSide, roughness: 0.3, metalness: 0.3 })), -6.0, 1.95, -2.4);
+      put(cyl(0.05, 0.05, 1.9, chrome, 8), -6.45, 0.95, -2.4); chair(-6.0, -2.4, Math.PI / 2); figure(-6.0, -2.4, Math.PI / 2, 0x2f9e9a, 0x2a1a14, true);
+      put(cyl(0.42, 0.3, 0.28, white, 20), 4.6, 1.05, -5.2); put(cyl(0.1, 0.14, 0.9, chrome, 10), 4.6, 0.45, -5.2); chair(4.6, -4.4, 0);
+
+      // 4. manicure table with two people and nail polish
+      put(cyl(0.75, 0.75, 0.08, white, 28), 0.7, 0.98, 0.2); put(cyl(0.07, 0.07, 0.95, gold, 8), 0.7, 0.48, 0.2);
+      [0xd8263e, 0xff7aa8, 0x8a5ad0, 0xff8a1f, 0x2f9e9a].forEach((c, i) => { put(cyl(0.055, 0.065, 0.16, M(c, { roughness: 0.15 }), 10), 0.36 + i * 0.17, 1.1, 0.05); put(cyl(0.028, 0.028, 0.1, 0x14100f, 8), 0.36 + i * 0.17, 1.23, 0.05); });
+      chair(-0.35, 0.2, Math.PI / 2); figure(-0.35, 0.2, Math.PI / 2, 0xff8a6a, 0x14100f, true);
+      chair(1.75, 0.2, -Math.PI / 2); const manicurist = figure(1.75, 0.2, -Math.PI / 2, 0xfff7f8, 0x3a2418, true);
+
+      // makeup counters with bulb mirrors, shelves, towels and signs
+      const bulbM = new T.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
+      [-4.9, 1.9].forEach(x => {
+        put(box(2.2, 0.1, 0.7, white), x, 1.1, -7.55); put(box(2.0, 1.05, 0.6, plum), x, 0.52, -7.58);
+        put(box(1.7, 2.1, 0.06, gold), x, 2.55, -7.93); put(plane(1.5, 1.9, M(0xdcefff, { metalness: 0.9, roughness: 0.06 })), x, 2.55, -7.89);
+        for (let i = 0; i < 6; i++) [-0.92, 0.92].forEach(dx => put(new T.Mesh(new T.SphereGeometry(0.07, 10, 8), bulbM), x + dx, 1.7 + i * 0.34, -7.86));
+        for (let i = 0; i < 6; i++) put(cyl(0.07, 0.07, 0.2 + (i % 3) * 0.08, M([0xd8263e, 0xf2c14e, 0x8a5ad0, 0xff7aa8][i % 4], { roughness: 0.2 }), 10), x - 0.75 + i * 0.3, 1.28, -7.45);
+      });
+      for (let row = 0; row < 3; row++) { put(box(2.8, 0.07, 0.4, gold), 5.2, 1.5 + row * 0.8, -7.75); for (let i = 0; i < 9; i++) put(cyl(0.1, 0.1, 0.3 + ((i + row) % 3) * 0.09, M([0xff7aa8, 0xfff7f8, 0x9fd8cf, 0xf2c14e][(i + row) % 4], { roughness: 0.25 }), 12), 4.0 + i * 0.3, 1.73 + row * 0.8, -7.75); }
+      for (let i = 0; i < 6; i++) { const tw = put(cyl(0.13, 0.13, 0.6, M(i % 2 ? 0xfff7f8 : 0xff9fc0), 14), -6.7, 0.9 + Math.floor(i / 3) * 0.26, 1.6 + (i % 3) * 0.28); tw.rotation.z = Math.PI / 2; }
+      put(box(0.7, 0.75, 1.1, white), -6.7, 0.38, 1.88);
+      put(plane(4.2, 0.84, new T.MeshBasicMaterial({ map: signTex('glow studio', '#a8285a', '#fff0f4', 'italic 400 72px "DM Serif Display", serif'), toneMapped: false })), -1.4, 4.55, -7.9);
+      [[-3.5, -1], [1.5, -1], [-3.5, 3.8], [1.5, 3.8]].forEach(([x, z]) => { put(cyl(0.012, 0.012, 0.8, M(0x6e2342), 4), x, 4.6, z); put(sph(0.2, glow), x, 4.1, z); iGlow(g, x, 4.1, z, 2, 2, 0xffd8c0, 0.45); });
+
+      let fc = 0;
+      R.tick = t => {
+        if (fc++ % 2 === 0) drawScan(t);
+        halo.scale.setScalar(1 + Math.sin(t * 2) * 0.02);
+        facialist.arms.forEach((a, i) => { a.rotation.x = -1.2 + Math.sin(t * 2.4 + i * Math.PI) * 0.18; a.rotation.z = Math.cos(t * 2.4 + i * Math.PI) * 0.18; });
+        stylist.arms[1].rotation.x = -1.5 + Math.sin(t * 5) * 0.2; stylist.arms[0].rotation.x = -1.3 + Math.sin(t * 2) * 0.12;
+        manicurist.arms[1].rotation.x = -1.1 + Math.sin(t * 6) * 0.07;
+        hood.position.y = 1.95 + Math.sin(t * 1.5) * 0.015;
+      };
+    }
     { // library
       const shelfT = shelf.clone(); shelfT.needsUpdate = true; shelfT.wrapS = shelfT.wrapT = T.RepeatWrapping; shelfT.repeat.set(3, 1.4);
       const g = mkRoom(80, 14, 6.5, 16, pmat(woodTex(0x4a2c1a, 4, 2)), pmat(woodTex(0x7a4a2c, 5, 6), 0.5), M(0x2a1a12));
@@ -916,7 +1054,7 @@ class Ride extends React.Component {
       tLook.copy(roadPt(rT + 10)).setY(1.6 + intro * 5 + boot * 4);
       const b = ss(0.87, 0.97, P);
       tPos.lerp(vPos, b); tLook.lerp(vLook, b);
-      if (ins) { if (this.justCut) this.cutAt = time; const R = interiors[this.insideKey], it = time - (this.cutAt || time); tPos.set(R.ox + R.p[0] + Math.sin(time * 0.35) * 0.35, R.p[1] + Math.sin(time * 0.5) * 0.05, R.p[2] - Math.min(1.6, it * 0.5)); tLook.set(R.ox + R.l[0], R.l[1], R.l[2]); } else if (open) { const bg = open === 'mood' ? cafe : open === 'pra' ? cyb : lib; tPos.copy(bg.localToWorld(pushA.set(0, 3.2, 15))); tLook.copy(bg.localToWorld(pushB.set(0, 3.4, 2))); }
+      if (ins) { if (this.justCut) this.cutAt = time; const R = interiors[this.insideKey], it = time - (this.cutAt || time); tPos.set(R.ox + R.p[0] + Math.sin(time * 0.35) * 0.35, R.p[1] + Math.sin(time * 0.5) * 0.05, R.p[2] - Math.min(1.6, it * 0.5)); tLook.set(R.ox + R.l[0], R.l[1], R.l[2]); } else if (open) { const bg = open === 'skin' ? spa : open === 'mood' ? cafe : open === 'pra' ? cyb : lib; tPos.copy(bg.localToWorld(pushA.set(0, 3.2, 15))); tLook.copy(bg.localToWorld(pushB.set(0, 3.4, 2))); }
       if (first || this.justCut) { camPos.copy(tPos); camLook.copy(tLook); first = false; this.justCut = false; }
       const k = 1 - Math.exp(-dt * (open ? 3.2 : 5 - 3.4 * boot)); camPos.lerp(tPos, k); camLook.lerp(tLook, k);
       cam.position.copy(camPos); cam.lookAt(camLook);
@@ -925,8 +1063,8 @@ class Ride extends React.Component {
 
       // atmosphere weights
       const w = {
-        cy: ss(0.25, 0.295, P) * (1 - ss(0.335, 0.375, P)),
-        lb: ss(0.37, 0.405, P) * (1 - ss(0.455, 0.51, P)),
+        cy: ss(0.28, 0.325, P) * (1 - ss(0.365, 0.40, P)),
+        lb: ss(0.39, 0.42, P) * (1 - ss(0.465, 0.51, P)),
         s: ss(0.49, 0.60, P) * (1 - ss(0.775, 0.85, P)),
         c: ss(0.80, 0.90, P)
       };
@@ -981,7 +1119,7 @@ class Ride extends React.Component {
       idleT = spdS < 0.04 ? idleT + dt : 0; const idleW = ss(0.8, 1.6, idleT) * (open ? 0 : 1);
       wv += (idleW - wv) * (1 - Math.exp(-dt * 4));
       rg.userData.arm.rotation.x = wv * (1.35 + Math.sin(time * 9) * 0.15); rg.userData.arm.rotation.z = wv * Math.sin(time * 9) * 0.3;
-      let lk = 0; [[Z.garage, -0.7], [Z.mood, 0.7], [Z.pra, -0.7], [Z.study, 0.7]].forEach(([zz, vv]) => { lk += vv * (1 - ss(0.012, 0.05, Math.abs(P - zz))); });
+      let lk = 0; [[Z.garage, -0.7], [Z.skin, 0.7], [Z.mood, -0.7], [Z.pra, 0.7], [Z.study, -0.7]].forEach(([zz, vv]) => { lk += vv * (1 - ss(0.012, 0.05, Math.abs(P - zz))); });
       rg.userData.hg.rotation.y += (lk + Math.sin(time * 0.7) * 0.6 * wv - rg.userData.hg.rotation.y) * (1 - Math.exp(-dt * 5));
       if (idleT > 0.5 && !open && Math.random() < dt * 4) spawnPuff(wet > 0.4);
       const po = 0; petals.visible = po > 0.01 && !ins;
@@ -1026,8 +1164,8 @@ class Ride extends React.Component {
 
   renderVals() {
     const C = this.C, Z = this.Z, a = this.state.active, beat = this.state.beat, v = {};
-    for (let i = 0; i <= 6; i++) { const on = a === i; v['o' + i] = on ? 1 : 0; v['y' + i] = on ? 0 : 24; v['pe' + i] = on ? 'auto' : 'none'; }
-    if (this.state.open) for (let i = 2; i <= 4; i++) { v['o' + i] = 0; v['pe' + i] = 'none'; }
+    for (let i = 0; i <= 7; i++) { const on = a === i; v['o' + i] = on ? 1 : 0; v['y' + i] = on ? 0 : 24; v['pe' + i] = on ? 'auto' : 'none'; }
+    if (this.state.open) for (const i of [2, 3, 4, 7]) { v['o' + i] = 0; v['pe' + i] = 'none'; }
     const ph = (t, hint) => ({ text: t || 'To add — ' + hint, filled: !!t, missing: !t });
     const lk = u => ({ url: u || '', has: !!u, none: !u });
     const typed = k => { const w = C.projects[k].what, n = this.state.open === k ? Math.min(this.state.tw, w.length) : w.length; return { whatA: w.slice(0, n), whatB: w.slice(n) }; };
@@ -1056,10 +1194,12 @@ class Ride extends React.Component {
     const continueTo = p => () => { this.close(); setTimeout(() => this.goTo(p), 30); };
     return {
       ...v,
+      loading: !this.state.ready,
       sndIdle: !this.state.audioStarted, sndLive: this.state.audioStarted, sndOn: this.state.audioOn, sndOff: !this.state.audioOn,
       sndLabel: this.state.audioOn ? 'Mute ambient sound' : 'Unmute ambient sound', vol: this.state.vol,
       startSound: () => this.startSound(), toggleSound: () => this.toggleSound(), setVol: e => this.setVol(parseFloat(e.target.value)),
       mountRef: this.mountRef, barRef: this.barRef, markRef: this.markRef, homeOn: a === 6 ? "1" : "0",
+      sk: proj('skin'), isSkin: open === 'skin' && this.state.show, openSkin: () => this.open('skin'), goSkin: () => this.goTo(Z.skin), continueMood: continueTo(Z.mood),
       mm: proj('mood'), pr: proj('pra'), st: proj('study'),
       isMood: open === 'mood' && this.state.show, isPra: open === 'pra' && this.state.show, isStudy: open === 'study' && this.state.show, dip: this.state.dip || 0, grainRef: this.grainRef,
       openMood: () => this.open('mood'), openPra: () => this.open('pra'), openStudy: () => this.open('study'),
@@ -1083,11 +1223,12 @@ class Ride extends React.Component {
         <div ref={v.grainRef} style={S('position:fixed;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay')} />
         <div style={S(`position:fixed;inset:0;z-index:40;background:#000;pointer-events:none;opacity:${v.dip};transition:opacity .45s ease`)} />
         {this.state.noGL && <div role="status" style={S("position:fixed;left:0;right:0;top:84px;text-align:center;padding:0 24px;pointer-events:none;font-family:'JetBrains Mono', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase")}>3D scene unavailable on this device. Scroll for the tour.</div>}
+        {v.loading && <div style={S('position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:\'JetBrains Mono\', monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase')}>Warming up the engine…</div>}
         <header inert={!!this.state.open} style={S('position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 28px;text-shadow:0 1px 10px rgba(40,10,40,.35)')}>
           <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600')}>Hrishita — Portfolio</div>
           <nav style={S('display:flex;gap:8px;flex-wrap:wrap')}>
             <Hov onClick={v.goGarage} s={'font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(30,16,40,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;cursor:pointer'} h={'background:rgba(255,255,255,.2)'}>Garage</Hov>
-            <Hov onClick={v.goMood} s={'font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(30,16,40,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;cursor:pointer'} h={'background:rgba(255,255,255,.2)'}>Projects</Hov>
+            <Hov onClick={v.goSkin} s={'font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(30,16,40,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;cursor:pointer'} h={'background:rgba(255,255,255,.2)'}>Projects</Hov>
             <Hov onClick={v.goStorm} s={'font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(30,16,40,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;cursor:pointer'} h={'background:rgba(255,255,255,.2)'}>Storm</Hov>
             <Hov onClick={v.goHome} s={'font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(30,16,40,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;cursor:pointer'} h={'background:rgba(255,255,255,.2)'}>Home</Hov>
           </nav>
@@ -1099,7 +1240,7 @@ class Ride extends React.Component {
             {' '}
             <span style={S('display:inline-block;animation:riseBlur 1.5s cubic-bezier(.2,.7,.2,1) .6s both')}>Joshi</span>
           </h1>
-          <p style={S('margin:0;font-size:17px;max-width:34ch;text-wrap:pretty;color:#fff3ea;animation:riseBlur 1.4s ease 1.1s both')}>Scroll to ride.</p>
+          <p style={S('margin:0;font-size:17px;max-width:34ch;text-wrap:pretty;color:#fff3ea;animation:riseBlur 1.4s ease 1.1s both')}>Scroll to ride. A garage, a parlour, a café, a cyber cell, a library — and home, after the storm.</p>
         </div>
         <div style={S(`position:fixed;left:0;right:0;bottom:56px;display:flex;justify-content:center;opacity:${v.o0};transition:opacity .6s ease;pointer-events:none;font-family:'JetBrains Mono', monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase`)}>↓ Scroll to start</div>
         <section inert={v.pe1 === 'none'} data-screen-label="Garage — Skills" style={S(`position:fixed;right:max(16px, 4vw);top:50%;width:min(400px, calc(100vw - 32px));max-height:76vh;overflow:auto;box-sizing:border-box;padding:28px;border-radius:18px;background:rgba(24,16,34,.86);border:1px solid rgba(255,255,255,.14);opacity:${v.o1};transform:translateY(calc(-50% + ${v.y1}px));pointer-events:${v.pe1};transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;gap:18px`)}>
@@ -1185,9 +1326,20 @@ class Ride extends React.Component {
             </div>
           </div>
         </section>
+        <div inert={v.pe7 === 'none'} data-screen-label="Skinwise — Approach" style={S(`position:fixed;left:50%;bottom:48px;width:min(540px, calc(100vw - 32px));box-sizing:border-box;padding:18px 20px;border-radius:22px;background:rgba(255,236,241,.96);color:#3a1d2b;border:1px solid #f0a9c0;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;opacity:${v.o7};transform:translate(-50%, ${v.y7}px);pointer-events:${v.pe7};transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1)`)}>
+          <div style={S('display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0')}>
+            <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8285a')}>Stop 02 — The parlour</div>
+            <div style={S('font-family:\'DM Serif Display\', serif;font-size:30px;line-height:1')}>Skinwise</div>
+            <div style={S('font-size:14px;line-height:1.45;color:#5c3447;text-wrap:pretty')}>Know your skin. Stop guessing.</div>
+          </div>
+          <div style={S('display:flex;flex-direction:column;align-items:flex-end;gap:6px')}>
+            <Hov onClick={v.openSkin} s={'background:#a8285a;color:#fff;border:none;border-radius:999px;padding:11px 18px;font-family:Manrope, sans-serif;font-weight:700;font-size:14px;cursor:pointer'} h={'background:#8c1f4a'}>Step inside →</Hov>
+            <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#80506a')}>or press E</span>
+          </div>
+        </div>
         <div inert={v.pe2 === 'none'} data-screen-label="MoodMenu — Approach" style={S(`position:fixed;left:50%;bottom:48px;width:min(540px, calc(100vw - 32px));box-sizing:border-box;padding:18px 20px;border-radius:16px;background:rgba(48,26,20,.9);border:1px solid rgba(255,201,138,.35);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;opacity:${v.o2};transform:translate(-50%, ${v.y2}px);pointer-events:${v.pe2};transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1)`)}>
           <div style={S('display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0')}>
-            <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#ffc98a')}>Stop 02 — The café</div>
+            <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#ffc98a')}>Stop 03 — The café</div>
             <div style={S('font-family:\'DM Serif Display\', serif;font-size:30px;line-height:1')}>MoodMenu</div>
             <div style={S('font-size:14px;line-height:1.45;color:#f3e2d4;text-wrap:pretty')}>A café where the menu changes with your mood.</div>
           </div>
@@ -1198,7 +1350,7 @@ class Ride extends React.Component {
         </div>
         <div inert={v.pe3 === 'none'} data-screen-label="Prahari — Approach" style={S(`position:fixed;left:50%;bottom:48px;width:min(540px, calc(100vw - 32px));box-sizing:border-box;padding:18px 20px;border-radius:8px;background:rgba(8,14,26,.92);border:1px solid rgba(70,216,234,.4);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-family:'JetBrains Mono', monospace;opacity:${v.o3};transform:translate(-50%, ${v.y3}px);pointer-events:${v.pe3};transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1)`)}>
           <div style={S('display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0')}>
-            <div style={S('font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#46d8ea')}>Stop 03 — The cyber cell</div>
+            <div style={S('font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#46d8ea')}>Stop 04 — The cyber cell</div>
             <div style={S('font-family:Manrope, sans-serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:.04em')}>PRAHARI</div>
             <div style={S('font-family:Manrope, sans-serif;font-size:14px;line-height:1.45;color:#c7d6e4;text-wrap:pretty')}>An operations room for flagging scam messages and suspicious patterns.</div>
           </div>
@@ -1209,7 +1361,7 @@ class Ride extends React.Component {
         </div>
         <div inert={v.pe4 === 'none'} data-screen-label="StudySync — Approach" style={S(`position:fixed;left:50%;bottom:48px;width:min(540px, calc(100vw - 32px));box-sizing:border-box;padding:18px 20px;border-radius:6px;background:rgba(244,236,219,.95);color:#2b2420;border:1px solid #c9b896;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;opacity:${v.o4};transform:translate(-50%, ${v.y4}px);pointer-events:${v.pe4};transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1)`)}>
           <div style={S('display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0')}>
-            <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a2b2b')}>Stop 04 — The library</div>
+            <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a2b2b')}>Stop 05 — The library</div>
             <div style={S('font-family:\'DM Serif Display\', serif;font-size:30px;line-height:1')}>StudySync</div>
             <div style={S('font-size:14px;line-height:1.45;color:#4a3f36;text-wrap:pretty')}>A study space that keeps plans, flashcards and quizzes on one desk.</div>
           </div>
@@ -1251,7 +1403,7 @@ class Ride extends React.Component {
           <Hov onClick={v.nextBeat} s={'background:rgba(16,18,30,.75);color:#f4f2ee;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 16px;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer'} h={'background:rgba(255,255,255,.16)'}>Next ↓</Hov>
           <Hov onClick={v.goHome} s={'background:transparent;color:#f4f2ee;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 16px;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer'} h={'background:rgba(255,255,255,.16)'}>Skip the storm</Hov>
         </div>
-        <section inert={v.pe6 === 'none'} data-screen-label="Home — About and Contact" data-cr="1" data-on={v.homeOn} style={S(`position:fixed;left:max(16px, 4vw);top:50%;width:min(460px, calc(100vw - 32px));max-height:min(80vh, calc(100vh - 140px));overflow:auto;box-sizing:border-box;padding:28px;border-radius:18px;background:rgba(36,22,40,.88);border:1px solid rgba(255,255,255,.16);opacity:${v.o6};transform:translateY(calc(-50% + ${v.y6}px));pointer-events:${v.pe6};transition:opacity .6s ease, transform .8s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;gap:20px`)}>
+        <section inert={v.pe6 === 'none'} data-screen-label="Home — About and Contact" data-cr="1" data-on={v.homeOn} style={S(`position:fixed;left:max(16px, 4vw);top:50%;width:min(460px, calc(100vw - 32px));max-height:min(80vh, calc(100vh - 140px));overflow:auto;box-sizing:border-box;padding:28px;border-radius:18px;background:rgba(54,22,58,.9);border:1px solid rgba(255,255,255,.16);opacity:${v.o6};transform:translateY(calc(-50% + ${v.y6}px));pointer-events:${v.pe6};transition:opacity .6s ease, transform .8s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;gap:20px`)}>
           <div style={S('display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap')}>
             <img src="assets/hrishita-photo.jpeg" alt="Hrishita Joshi" style={S('width:118px;height:148px;object-fit:cover;object-position:46% 34%;border-radius:12px;border:3px solid #fff3e6;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(-2deg);flex:none')} />
             <div style={S('display:flex;flex-direction:column;gap:8px;flex:1 1 180px;min-width:0')}>
@@ -1348,19 +1500,23 @@ class Ride extends React.Component {
           <div style={S('position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.28);border-radius:2px')} />
           <div ref={v.barRef} style={S('position:absolute;left:0;right:0;top:6px;height:2px;background:#fff;transform-origin:left center;transform:scaleX(0);border-radius:2px')} />
           <div style={S('position:absolute;left:52%;width:30%;top:5px;height:4px;border-radius:2px;background:rgba(169,184,224,.6)')} />
-          <Hov onClick={v.goGarage} aria-label="Garage" s={'position:absolute;left:8%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#f2c14e'}>
+          <Hov onClick={v.goGarage} aria-label="Garage" s={'position:absolute;left:7%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#f2c14e'}>
             <span style={S('width:8px;height:8px;margin-top:3px;border-radius:50%;background:#f2c14e')} />
             <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase')} data-map-label="1">Garage</span>
           </Hov>
-          <Hov onClick={v.goMood} aria-label="Café" s={'position:absolute;left:20%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#ffc98a'}>
+          <Hov aria-label="Parlour" onClick={v.goSkin} s={'position:absolute;left:16%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#ff9fc0'}>
+            <span style={S('width:8px;height:8px;margin-top:3px;border-radius:50%;background:#ff9fc0')} />
+            <span data-map-label="1" style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase')}>Parlour</span>
+          </Hov>
+          <Hov onClick={v.goMood} aria-label="Café" s={'position:absolute;left:25%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#ffc98a'}>
             <span style={S('width:8px;height:8px;margin-top:3px;border-radius:50%;background:#ffc98a')} />
             <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase')} data-map-label="1">Café</span>
           </Hov>
-          <Hov onClick={v.goPra} aria-label="Cyber cell" s={'position:absolute;left:31%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#46d8ea'}>
+          <Hov onClick={v.goPra} aria-label="Cyber cell" s={'position:absolute;left:34%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#46d8ea'}>
             <span style={S('width:8px;height:8px;margin-top:3px;border-radius:50%;background:#46d8ea')} />
             <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase')} data-map-label="1">Cyber cell</span>
           </Hov>
-          <Hov onClick={v.goStudy} aria-label="Library" s={'position:absolute;left:42%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#f4ecdb'}>
+          <Hov onClick={v.goStudy} aria-label="Library" s={'position:absolute;left:43%;top:0;transform:translateX(-50%);pointer-events:auto;background:none;border:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:0 1px 6px rgba(20,10,30,.7)'} h={'color:#f4ecdb'}>
             <span style={S('width:8px;height:8px;margin-top:3px;border-radius:50%;background:#f4ecdb')} />
             <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase')} data-map-label="1">Library</span>
           </Hov>
@@ -1374,12 +1530,96 @@ class Ride extends React.Component {
           </Hov>
           <div ref={v.markRef} style={S('position:absolute;left:0;top:1px;width:12px;height:12px;margin-left:-6px;box-sizing:border-box;border-radius:50%;background:#f2c14e;border:2px solid #fff;box-shadow:0 0 12px rgba(242,193,78,.9)')} />
         </div>
+        {v.isSkin && (<>
+          <div data-screen-label="Skinwise — Inside" data-bd="1" onClick={v.closeBackdrop} style={S('position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:flex-end;padding:16px max(16px, 3vw);box-sizing:border-box;background:linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(40,10,28,.45))')}>
+            <div role="dialog" aria-modal="true" aria-label="Skinwise project" data-pn="1" data-rv="1" style={S('width:min(540px, 100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;border-radius:26px;background:rgba(255,241,244,.97);border:2px solid #f0a9c0;color:#3a1d2b;box-shadow:0 30px 80px rgba(40,0,24,.45);padding:clamp(20px, 3.5vw, 36px);display:flex;flex-direction:column;gap:22px')}>
+              <div style={S('display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap')}>
+                <div style={S('display:flex;flex-direction:column;gap:6px')}>
+                  <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8285a')}>Skin studio · Stop 02</div>
+                  <h2 style={S('margin:0;font-family:\'DM Serif Display\', serif;font-weight:400;font-size:clamp(44px, 6vw, 62px);line-height:.95')}>{v.sk.name}</h2>
+                  <div style={S('font-family:\'DM Serif Display\', serif;font-style:italic;font-size:22px;color:#a8285a')}>{v.sk.tagline}</div>
+                </div>
+                <Hov onClick={v.closeOverlay} s={'background:transparent;color:#3a1d2b;border:1px solid #a8285a;border-radius:999px;padding:9px 15px;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer'} h={'background:#ffd9e4'}>Back to the road · Esc</Hov>
+              </div>
+              <div style={S('display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;background:#24101c')}>
+                <svg viewBox="0 0 200 230" width="180" height="207" role="img" aria-label="Animation of a face being scanned">
+                  <ellipse cx="100" cy="112" rx="62" ry="82" fill="#e7ab8c" />
+                  <path d="M38 105C34 44 68 24 100 24s66 20 62 81c-10-30-24-45-40-52-18 22-52 36-84 52z" fill="#2a1a1c" />
+                  <path d="M70 94q12-8 24 0M106 94q12-8 24 0" fill="none" stroke="#3a2224" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="82" cy="106" r="4" fill="#2a1a1c" />
+                  <circle cx="118" cy="106" r="4" fill="#2a1a1c" />
+                  <path d="M100 112v22l-8 4" fill="none" stroke="#b9765c" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M80 158q20 14 40 0" fill="none" stroke="#b03a5c" strokeWidth="5" strokeLinecap="round" />
+                  <path d="M100 48 72 62 58 94 66 126 82 150 100 164 118 150 134 126 142 94 128 62 100 48M72 62 82 90 100 108 118 90 128 62M58 94 82 90 66 126 100 130 134 126 118 90 142 94M82 150 100 130 118 150" fill="none" stroke="#7ff0ff" strokeWidth="1" opacity=".6" />
+                  <circle data-dot="1" cx="100" cy="48" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.00s')} />
+                  <circle data-dot="1" cx="72" cy="62" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.22s')} />
+                  <circle data-dot="1" cx="128" cy="62" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.44s')} />
+                  <circle data-dot="1" cx="58" cy="94" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.66s')} />
+                  <circle data-dot="1" cx="82" cy="90" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.88s')} />
+                  <circle data-dot="1" cx="118" cy="90" r="2.6" fill="#7ff0ff" style={S('animation-delay:1.10s')} />
+                  <circle data-dot="1" cx="142" cy="94" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.00s')} />
+                  <circle data-dot="1" cx="100" cy="108" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.22s')} />
+                  <circle data-dot="1" cx="66" cy="126" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.44s')} />
+                  <circle data-dot="1" cx="134" cy="126" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.66s')} />
+                  <circle data-dot="1" cx="100" cy="130" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.88s')} />
+                  <circle data-dot="1" cx="82" cy="150" r="2.6" fill="#7ff0ff" style={S('animation-delay:1.10s')} />
+                  <circle data-dot="1" cx="118" cy="150" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.00s')} />
+                  <circle data-dot="1" cx="100" cy="164" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.22s')} />
+                  <circle data-dot="1" cx="100" cy="190" r="2.6" fill="#7ff0ff" style={S('animation-delay:0.44s')} />
+                  <path d="M14 40V14h26M160 14h26v26M186 190v26h-26M40 216H14v-26" fill="none" stroke="#ff9fc0" strokeWidth="4" strokeLinecap="round" />
+                  <g data-sweep="1">
+                    <rect x="18" y="22" width="164" height="12" fill="#7ff0ff" opacity=".22" />
+                    <rect x="18" y="33" width="164" height="2" fill="#7ff0ff" />
+                  </g>
+                </svg>
+                <div style={S('display:grid;justify-items:center;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7ff0ff')}>
+                  <span data-step="1">Mapping your face</span>
+                  <span data-step="1" style={S('animation-delay:2s')}>Reading your skin</span>
+                  <span data-step="1" style={S('animation-delay:4s')}>A few quick questions</span>
+                  <span data-step="1" style={S('animation-delay:6s')}>Building your routine</span>
+                </div>
+                <div style={S('font-size:11px;color:#d9b6c6')}>Illustration only · your camera is not used</div>
+              </div>
+              <p style={S('margin:0;font-size:18px;line-height:1.55;text-wrap:pretty')}>{v.sk.whatA}<span style={S('opacity:0')}>{v.sk.whatB}</span></p>
+              <div style={S('display:flex;flex-direction:column;gap:8px')}>
+                <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8285a')}>What it does</div>
+                <p style={S('margin:0;font-size:15px;line-height:1.6;text-wrap:pretty')}>{v.sk.how}</p>
+              </div>
+              <div style={S('display:flex;flex-direction:column;gap:2px')}>
+                <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8285a;padding-bottom:6px')}>Treatment menu</div>
+                {v.sk.menu.map((m, i) => (
+                  <div key={i} style={S('display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px dotted #d98ba8')}>
+                    <span style={S('font-weight:700;font-size:15px')}>{m.title}</span>
+                    <span style={S('font-size:14px;line-height:1.45;color:#5c3447')}>{m.text}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={S('display:flex;flex-direction:column;gap:10px')}>
+                <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8285a')}>On the shelf</div>
+                <div style={S('display:flex;flex-wrap:wrap;gap:7px')}>
+                  {v.sk.tech.map((t, i) => (
+                    <span key={i} style={S('padding:5px 11px;border:1px solid #d98ba8;border-radius:999px;font-size:13px')}>{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div style={S('display:flex;gap:10px;flex-wrap:wrap')}>
+                <Hov as="a" href={v.sk.demo} target="_blank" rel="noopener" s={'background:#a8285a;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px'} h={'background:#8c1f4a;color:#fff'}>Try the live demo →</Hov>
+                <Hov as="a" href={v.sk.repo} target="_blank" rel="noopener" s={'border:1px solid #a8285a;color:#a8285a;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px'} h={'background:#ffd9e4;color:#a8285a'}>GitHub →</Hov>
+              </div>
+              <div style={S('font-size:13px;line-height:1.45;color:#6d4457')}>Cosmetic guidance, not medical advice. Skinwise sells nothing: products only link out.</div>
+              <div style={S('display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #f0a9c0')}>
+                <span style={S('font-family:Caveat, cursive;font-size:24px;color:#a8285a')}>All glowed up. Next up: the café.</span>
+                <Hov onClick={v.continueMood} s={'background:#3a1d2b;color:#fff1f4;border:none;border-radius:999px;padding:10px 18px;font-family:Manrope, sans-serif;font-weight:700;font-size:14px;cursor:pointer'} h={'background:#5c3447'}>Keep riding →</Hov>
+              </div>
+            </div>
+          </div>
+        </>)}
         {v.isMood && (<>
           <div data-screen-label="MoodMenu — Inside" data-bd="1" onClick={v.closeBackdrop} style={S('position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:flex-end;padding:16px max(16px, 3vw);box-sizing:border-box;background:linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(20,10,8,.5))')}>
             <div role="dialog" aria-modal="true" aria-label="MoodMenu project" data-pn="1" data-rv="1" style={S('width:min(540px, 100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;border:clamp(8px, 1.4vw, 14px) solid #6b4430;border-radius:10px;background:rgba(31,43,37,.94);box-shadow:inset 0 0 90px rgba(0,0,0,.5), 0 30px 80px rgba(0,0,0,.45);padding:clamp(20px, 4vw, 44px);display:flex;flex-direction:column;gap:28px;color:#f3eee4')}>
               <div style={S('display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap')}>
                 <div style={S('display:flex;flex-direction:column;gap:6px')}>
-                  <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#ffc98a')}>Today’s special · Stop 02</div>
+                  <div style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#ffc98a')}>Today’s special · Stop 03</div>
                   <h2 style={S('margin:0;font-family:\'DM Serif Display\', serif;font-weight:400;font-size:clamp(44px, 6vw, 64px);line-height:.95')}>{v.mm.name}</h2>
                   <div style={S('font-family:Caveat, cursive;font-size:28px;color:#f6d7a8')}>{v.mm.tagline}</div>
                 </div>
@@ -1451,7 +1691,7 @@ class Ride extends React.Component {
                 <Hov onClick={v.closeOverlay} s={'background:transparent;color:#dbe6f0;border:1px solid #2c4a62;border-radius:4px;padding:7px 12px;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer'} h={'border-color:#46d8ea;color:#46d8ea'}>Exit [Esc]</Hov>
               </div>
               <div style={S('padding:clamp(20px, 3.5vw, 36px);display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #1d3346')}>
-                <div style={S('font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7f93a8')}>Case file · Stop 03</div>
+                <div style={S('font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7f93a8')}>Case file · Stop 04</div>
                 <h2 style={S('margin:0;font-family:Manrope, sans-serif;font-weight:700;font-size:clamp(40px, 6vw, 60px);line-height:1;letter-spacing:.03em;color:#fff')}>{v.pr.name}</h2>
                 <p style={S('margin:0;font-family:Manrope, sans-serif;font-size:17px;line-height:1.55;max-width:62ch;color:#c7d6e4;text-wrap:pretty')}>{v.pr.whatA}<span style={S('opacity:0')}>{v.pr.whatB}</span></p>
               </div>
@@ -1524,7 +1764,7 @@ class Ride extends React.Component {
           <div data-screen-label="StudySync — Inside" data-bd="1" onClick={v.closeBackdrop} style={S('position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:flex-end;padding:16px max(16px, 3vw);box-sizing:border-box;background:linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(26,18,30,.5))')}>
             <div role="dialog" aria-modal="true" aria-label="StudySync project" data-pn="1" data-rv="1" style={S('width:min(540px, 100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;border-radius:4px;background-color:rgba(244,236,219,.96);background-image:repeating-linear-gradient(transparent 0 31px, rgba(80,110,160,.13) 31px 32px);color:#2b2420;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:clamp(20px, 4vw, 44px);display:flex;flex-direction:column;gap:26px')}>
               <div style={S('display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid #8a2b2b')}>
-                <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a2b2b')}>Catalog card · No. SS-04</span>
+                <span style={S('font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a2b2b')}>Catalog card · No. SS-05</span>
                 <Hov onClick={v.closeOverlay} s={'background:transparent;color:#2b2420;border:1px solid #2b2420;border-radius:3px;padding:7px 12px;font-family:\'JetBrains Mono\', monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer'} h={'background:#2b2420;color:#f4ecdb'}>Return · Esc</Hov>
               </div>
               <div style={S('display:flex;flex-direction:column;gap:6px')}>
